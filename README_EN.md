@@ -2,7 +2,7 @@
 
 > A faithful recreation of the classic FC Battle City (1985) using Phaser.js 4
 
-[![Phaser](https://img.shields.io/badge/Phaser-4.1-orange.svg)](https://phaser.io/)
+[![Phaser](https://img.shields.io/badge/Phaser-4.3-orange.svg)](https://phaser.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-24+-green.svg)](https://nodejs.org/)
 
 **[🎮 Play Online](https://blue-rubiks.github.io/tank-battle/)** | [English](README_EN.md) | [繁體中文](README.md)
@@ -28,7 +28,7 @@ A complete remake of the classic NES game "Battle City" (Tank 1990) using modern
 - 🤖 **Smart AI** - Advanced AI: predictive shooting, line of sight, flanking, team coordination
 - 🗺️ **Diverse Terrain** - 7 terrain types (Brick, Steel, Water, Ice, Forest, etc.)
 - 💾 **Save System** - Auto-save progress, scores, settings, and play records (games, kills, shots, items, play time)
-- ✅ **High Quality** - 1433 unit tests, all passing, 100% mutation score (excluding annotated rendering code)
+- ✅ **High Quality** - 1458 unit tests, all passing, 100% mutation score (excluding annotated rendering code)
 
 ## 🎮 Controls
 
@@ -72,12 +72,12 @@ npm run build
 ```
 tank-battle/
 ├── src/                    # Source code
-│   ├── scenes/            # Game scenes (7 scenes)
+│   ├── scenes/            # Game scenes (8 scenes)
 │   ├── entities/          # Game entities (tanks, bullets, terrain, etc.)
 │   ├── systems/           # Game systems (AI, collision, etc.)
 │   ├── managers/          # Managers (audio, save)
 │   └── utils/             # Utilities (constants, state machine, A* algorithm)
-├── tests/                 # Test files (1433 tests)
+├── tests/                 # Test files (1458 tests)
 ├── public/                # Static assets
 │   └── data/             # Level data (5 levels)
 └── docs/                  # Technical documentation
@@ -112,7 +112,7 @@ tank-battle/
 
 ## 🛠️ Tech Stack
 
-- **Framework**: Phaser.js 4.1+
+- **Framework**: Phaser.js 4.3+
 - **Language**: JavaScript ES6+
 - **Build**: Webpack 5 + Babel
 - **Testing**: Jest
@@ -148,8 +148,8 @@ npm run test:mutation
 
 Test Statistics:
 - Test Suites: 34
-- Test Cases: 1433
-- Test Code: 14,241 lines
+- Test Cases: 1458
+- Test Code: 14,822 lines
 - Pass Rate: 100%
 - Mutation Score: 100% (excluding annotated rendering code / equivalent mutants; see [Mutation Testing](./docs/technical/MUTATION_TESTING.md), Chinese)
 
@@ -196,6 +196,26 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - Inspired by: Classic NES game "Battle City" (1985)
 - Game Engine: [Phaser.js](https://phaser.io/)
+
+## Donation
+
+If this project has helped you and you'd like to support me, feel free to buy me a coffee :laughing:
+
+ECPay (no registration required)
+
+![ECPay QR Code](https://payment.ecpay.com.tw/Upload/QRCode/201906/QRCode_672351b8-5ab3-42dd-9c7c-c24c3e6a10a0.png)
+
+[Donate via ECPay](https://bit.ly/2F7Jrha)
+
+O'Pay (registration required)
+
+![O'Pay QR Code](https://i.imgur.com/LRct9xa.png)
+
+[Donate via O'Pay](https://payment.opay.tw/Broadcaster/Donate/9E47FDEF85ABE383A0F5FC6A218606F8)
+
+## Donors
+
+[List of donors](https://github.com/twtrubiks/Thank-you-for-donate)
 
 ---
 

@@ -295,6 +295,16 @@ if (this.detour &&
 被擋的方向變成可走（繞過牆角）、繞行方向被擋、兩個方向都被擋、找到 A* 路徑或
 卡住檢測換向時，都會清除 `detour` 重新選擇。
 
+### 脫離死角
+
+兩個方向都被擋住（例如前方水域、側面鋼牆）時，只退一步的話下一幀又會走回來，敵人就在
+原地打轉。此時改用 `AStar.findPathToBrick` 找出「繞到目標外圍磚牆前」的完整路線，並以
+`isEscaping` 標記：
+
+- 途中照常定期重算：一般路徑已可通就改走一般路徑，否則依目標的最新位置重算這條路線
+- 走到磚牆前即結束，交回 `_moveDirectly` 面向目標開火
+- 被鋼牆或水域完全隔開、沒有這種路線時，才退回 `_chooseSafestDirection`
+
 ### 方向翻轉診斷（開發模式）
 
 `npm run dev` 時若有敵人在 2 秒內改變方向超過 6 次，console 會印出一次該敵人的快照
@@ -342,14 +352,15 @@ AI 系統包含完整的單元測試：
 
 ```bash
 # 執行 AI 相關測試
-npm test -- --testPathPattern="(AIBlackboard|EnemyAI)"
+npm test -- --testPathPatterns="(AIBlackboard|EnemyAI)"
 ```
 
 測試覆蓋：
-- AIBlackboard：19 個測試
-- EnemyAI 進階功能：26 個測試
-- EnemyAI 基礎行為（撞牆換向、卡住檢測、目標優先級）：11 個測試
-- EnemyAI 狀態機整合（攻擊保持距離、A* 追逐、視線射擊）：10 個測試
+- `AIBlackboard`：玩家資訊、目標分配、包抄、巡邏點、威脅評估
+- `EnemyAI`：進階功能（黑板整合、預測射擊、視線檢測、智能巡邏）
+- `EnemyAIBasics`：基礎行為（撞牆換向、卡住檢測、目標優先級）
+- `EnemyAIDecisions`：決策邏輯（目標選擇、路徑更新、避障、脫離死角、射擊節奏）
+- `EnemyAIStateMachine`：狀態機整合（攻擊保持距離、A* 追逐、視線射擊、撤退）
 
 ## 檔案結構
 
@@ -364,6 +375,7 @@ tests/
 └── unit/
     ├── EnemyAI.test.js
     ├── EnemyAIBasics.test.js
+    ├── EnemyAIDecisions.test.js
     ├── EnemyAIStateMachine.test.js
     └── AIBlackboard.test.js
 ```

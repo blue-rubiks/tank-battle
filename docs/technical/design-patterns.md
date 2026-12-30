@@ -269,7 +269,7 @@ export default class StateMachine {
 
 #### 2. EnemyAI 應用範例
 
-**檔案位置**: `src/systems/EnemyAI.js` (504 行)
+**檔案位置**: `src/systems/EnemyAI.js`
 
 ##### 狀態定義
 

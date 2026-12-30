@@ -305,14 +305,18 @@ h(n) ≤ cost(n, n') + h(n')
 
 ```javascript
 class AStar {
-    // 尋找路徑（offsetY 對應頂部 HUD 的 PLAY_OFFSET_Y，預設 0）
-    static findPath(start, goal, map, tileSize = 32, offsetY = 0) { ... }
+    // 尋找路徑（offsetY 對應頂部 HUD 的 PLAY_OFFSET_Y，預設 0；
+    // brickCost 為穿過一格磚牆的成本，預設不可通過）
+    static findPath(start, goal, map, tileSize = 32, offsetY = 0, brickCost = Infinity) { ... }
+
+    // 目標被磚牆圍住時，尋找走到磚牆前為止的路徑
+    static findPathToBrick(start, goal, map, tileSize, offsetY) { ... }
 
     // 啟發式函數（曼哈頓距離）
     static heuristic(a, b) { ... }
 
     // 獲取鄰居節點
-    static getNeighbors(node, map) { ... }
+    static getNeighbors(node, map, brickCost = Infinity) { ... }
 
     // 檢查是否可行走
     static isWalkable(node, map) { ... }
@@ -330,7 +334,7 @@ class AStar {
 ```javascript
 // src/utils/AStar.js
 
-static findPath(start, goal, map, tileSize = 32, offsetY = 0) {
+static findPath(start, goal, map, tileSize = 32, offsetY = 0, brickCost = Infinity) {
     // 轉換世界座標到格子座標
     // 由於遊戲場左上角的 Y 從 PLAY_OFFSET_Y (44) 開始，必須先扣除偏移
     const startNode = {
@@ -387,7 +391,7 @@ static findPath(start, goal, map, tileSize = 32, offsetY = 0) {
         closedList.add(`${current.x},${current.y}`);
 
         // 檢查鄰居
-        const neighbors = this.getNeighbors(current, map);
+        const neighbors = this.getNeighbors(current, map, brickCost);
 
         for (const neighbor of neighbors) {
             const neighborKey = `${neighbor.x},${neighbor.y}`;
@@ -397,8 +401,9 @@ static findPath(start, goal, map, tileSize = 32, offsetY = 0) {
                 continue;
             }
 
-            // 計算從起點到鄰居的成本
-            const gScore = current.g + 1;
+            // 計算從起點到鄰居的成本（磚牆只有在指定 brickCost 時才會出現在鄰居中）
+            const isBrick = map[neighbor.y][neighbor.x] === TILE_TYPES.BRICK;
+            const gScore = current.g + (isBrick ? brickCost : 1);
 
             // 檢查是否已經在開放列表中
             const existingNode = openList.find(
@@ -529,13 +534,18 @@ _updatePath(target) {
     // 使用 A* 計算路徑
     // 注意：第 5 個參數 PLAY_OFFSET_Y 用於扣除頂部 HUD 的 44px 偏移，
     // 否則所有格子座標會往下偏一格，導致路徑錯位。
-    const path = AStar.findPath(
-        { x: this.tank.x, y: this.tank.y },
-        { x: target.x, y: target.y },
-        this.scene.levelData.map,
-        GAME_CONFIG.TILE_SIZE,
-        GAME_CONFIG.PLAY_OFFSET_Y
-    );
+    const start = { x: this.tank.x, y: this.tank.y };
+    const goal = { x: target.x, y: target.y };
+    const { map } = this.scene.levelData;
+    let path = AStar.findPath(start, goal, map, GAME_CONFIG.TILE_SIZE, GAME_CONFIG.PLAY_OFFSET_Y);
+
+    // 正在脫離死角且沒有一般路徑：改找走到目標外圍磚牆前的路線
+    if (this.isEscaping && !path) {
+        path = AStar.findPathToBrick(start, goal, map, GAME_CONFIG.TILE_SIZE, GAME_CONFIG.PLAY_OFFSET_Y);
+        this.isEscaping = path !== null;
+    } else {
+        this.isEscaping = false;
+    }
 
     if (path && path.length > 0) {
         // 簡化路徑以減少路徑點
@@ -774,6 +784,10 @@ if (this.currentPath) {
     this._moveDirectly(target); // 後備方案
 }
 ```
+
+基地一開始就被磚牆圍住，所以攻擊基地時常會走到這裡。若直線移動又遇到兩個方向都不通的
+死角，會改用 `findPathToBrick`：把磚牆視為成本很高（100 步）的可通行格，能繞的都會繞開，
+只在非穿過不可的磚牆前停下。詳見 [進階 AI](./advanced-ai.md) 的「脫離死角」。
 
 ### Q3: A* 會影響遊戲效能嗎？
 

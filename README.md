@@ -2,7 +2,7 @@
 
 > 使用 Phaser.js 4 開發的經典 FC Battle City (1985) 復刻版
 
-[![Phaser](https://img.shields.io/badge/Phaser-4.1-orange.svg)](https://phaser.io/)
+[![Phaser](https://img.shields.io/badge/Phaser-4.3-orange.svg)](https://phaser.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-24+-green.svg)](https://nodejs.org/)
 
 **[🎮 線上試玩](https://blue-rubiks.github.io/tank-battle/)** | [English](README_EN.md) | [繁體中文](README.md)
@@ -28,7 +28,7 @@
 - 🤖 **智能 AI** - 進階 AI 系統：預測射擊、視線檢測、包抄戰術、團隊協作
 - 🗺️ **多樣地形** - 7 種地形類型（磚牆、鋼牆、水域、冰地、森林等）
 - 💾 **存檔功能** - 自動保存進度、分數、設定與遊戲紀錄（場數、擊毀、射擊、道具、遊玩時間）
-- ✅ **高品質** - 1433 個單元測試全部通過，變異分數 100%（不含標註略過的純繪圖程式碼）
+- ✅ **高品質** - 1458 個單元測試全部通過，變異分數 100%（不含標註略過的純繪圖程式碼）
 
 ## 🎮 遊戲操作
 
@@ -72,12 +72,12 @@ npm run build
 ```
 tank-battle/
 ├── src/                    # 源代碼
-│   ├── scenes/            # 遊戲場景（7 個）
+│   ├── scenes/            # 遊戲場景（8 個）
 │   ├── entities/          # 遊戲實體（坦克、子彈、地形等）
 │   ├── systems/           # 遊戲系統（AI、碰撞等）
 │   ├── managers/          # 管理器（音效、存檔）
 │   └── utils/             # 工具類（常數、狀態機、A* 演算法）
-├── tests/                 # 測試文件（1433 個測試）
+├── tests/                 # 測試文件（1458 個測試）
 ├── public/                # 靜態資源
 │   └── data/             # 關卡數據（5 個關卡）
 └── docs/                  # 技術文檔
@@ -112,7 +112,7 @@ tank-battle/
 
 ## 🛠️ 技術棧
 
-- **前端框架**: Phaser.js 4.1+
+- **前端框架**: Phaser.js 4.3+
 - **語言**: JavaScript ES6+
 - **構建工具**: Webpack 5 + Babel
 - **測試框架**: Jest
@@ -148,8 +148,8 @@ npm run test:mutation
 
 測試統計：
 - 測試套件：34 個
-- 測試用例：1433 個
-- 測試代碼：14,241 行
+- 測試用例：1458 個
+- 測試代碼：14,822 行
 - 通過率：100%
 - 變異分數：100%（不含標註略過的純繪圖 / 等價變異體，詳見 [變異測試說明](./docs/technical/MUTATION_TESTING.md)）
 
@@ -196,6 +196,26 @@ npm run lint       # 代碼檢查
 
 - 靈感來源：經典 FC 遊戲《Battle City》(1985)
 - 遊戲引擎：[Phaser.js](https://phaser.io/)
+
+## Donation
+
+如果這個專案有幫助到您，也想鼓勵我的話，歡迎請我喝一杯咖啡 :laughing:
+
+綠界科技ECPAY ( 不需註冊會員 )
+
+![綠界 QR Code](https://payment.ecpay.com.tw/Upload/QRCode/201906/QRCode_672351b8-5ab3-42dd-9c7c-c24c3e6a10a0.png)
+
+[贊助者付款](https://bit.ly/2F7Jrha)
+
+歐付寶 ( 需註冊會員 )
+
+![歐付寶 QR Code](https://i.imgur.com/LRct9xa.png)
+
+[贊助者付款](https://payment.opay.tw/Broadcaster/Donate/9E47FDEF85ABE383A0F5FC6A218606F8)
+
+## 贊助名單
+
+[贊助名單](https://github.com/twtrubiks/Thank-you-for-donate)
 
 ---
 

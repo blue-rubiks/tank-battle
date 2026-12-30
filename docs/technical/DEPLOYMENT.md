@@ -332,7 +332,7 @@ GitHub Pages 自動啟用 GZIP，無需額外設定。
 
 ```html
 <!-- 使用 CDN 載入 Phaser -->
-<script src="https://cdn.jsdelivr.net/npm/phaser@4.1.0/dist/phaser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser@4.3.0/dist/phaser.min.js"></script>
 ```
 
 ### 3. 圖片最佳化
