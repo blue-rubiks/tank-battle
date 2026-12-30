@@ -1045,6 +1045,26 @@ describe('GameScene HUD 更新', () => {
     expect(fills[15]).toEqual(['fillRect', 196, 42.5, 8, 8]);
   });
 
+  test('renderEnemyGrid 超過 20 輛時增加欄數而非列數（第 5 列會超出 44px 的 HUD）', () => {
+    scene.totalEnemyCount = 21;
+    scene.gameState.enemiesRemaining = 21;
+    scene.enemyGridAnchorX = 200;
+    scene.enemyGridAnchorY = 22;
+    scene.enemyGridGraphics = makeDisplayObject('graphics', []);
+
+    scene.renderEnemyGrid();
+
+    const fills = scene.enemyGridGraphics.calls.filter(c => c[0] === 'fillRect');
+    expect(fills).toHaveLength(21);
+    // 6 欄 4 列：第 6 格仍在第一列，第 7 格才換列
+    expect(fills[5]).toEqual(['fillRect', 251, 1.5, 8, 8]);
+    expect(fills[6]).toEqual(['fillRect', 196, 12.5, 8, 8]);
+    fills.forEach(([, , y, , h]) => {
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y + h).toBeLessThanOrEqual(GAME_CONFIG.HUD_TOP_HEIGHT);
+    });
+  });
+
   test('renderEnemyGrid 已擊敗數不會是負數', () => {
     scene.totalEnemyCount = 2;
     scene.gameState.enemiesRemaining = 5;

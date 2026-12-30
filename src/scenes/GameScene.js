@@ -714,7 +714,7 @@ export default class GameScene extends Phaser.Scene {
 
   /**
    * 渲染敵人剩餘格網（5 欄 × 3 列 = 最多 15）
-   * 大於 15 時自動延伸至 4 列（最多 20）
+   * 大於 15 時延伸至 4 列；4 列已是 44px HUD 的極限，大於 20 時改為增加欄數
    */
   renderEnemyGrid() {
     if (!this.enemyGridGraphics) return;
@@ -728,7 +728,7 @@ export default class GameScene extends Phaser.Scene {
       this.enemyGridLabel.setText(`敵 ${remaining}/${total}`);
     }
 
-    const cols = 5;
+    const cols = Math.max(5, Math.ceil(total / 4));
     const rows = Math.max(3, Math.ceil(total / cols));
     const cellSize = 8;
     const gap = 3;
