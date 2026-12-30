@@ -274,7 +274,7 @@ describe('PlayerTank', () => {
     });
 
     test('Level 2：可同時發射 2 顆子彈', () => {
-      player.maxBullets = 1;
+      expect(player.maxBullets).toBe(1);
       player.starLevel = 1;
       player.applyPowerUp('STAR');
 

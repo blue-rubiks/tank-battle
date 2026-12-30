@@ -51,7 +51,7 @@ describe('Tank', () => {
       expect(tank.fireRate).toBe(TANK_CONFIG.PLAYER_FIRE_RATE);
       expect(tank.lastFired).toBe(0);
       expect(tank.maxBullets).toBe(TANK_CONFIG.PLAYER_MAX_BULLETS);
-      expect(tank.bulletSpeed).toBe(200);
+      expect(tank.bulletSpeed).toBe(TANK_CONFIG.PLAYER_BULLET_SPEED);
       expect(tank.bulletDamage).toBe(1);
     });
 
@@ -259,10 +259,7 @@ describe('Tank', () => {
     });
 
     test('子彈數量達上限時不應該射擊', () => {
-      scene.bullets.getChildren = () => [
-        { active: true, owner: tank },
-        { active: true, owner: tank }
-      ];
+      scene.bullets.getChildren = () => [{ active: true, owner: tank }];
 
       expect(tank.shoot()).toBeNull();
       expect(scene.createBullet).not.toHaveBeenCalled();
@@ -270,6 +267,7 @@ describe('Tank', () => {
     });
 
     test('子彈未達上限時可以射擊', () => {
+      tank.maxBullets = 2;
       scene.bullets.getChildren = () => [{ active: true, owner: tank }];
 
       expect(tank.shoot()).not.toBeNull();

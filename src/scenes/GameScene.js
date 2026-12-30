@@ -377,23 +377,12 @@ export default class GameScene extends Phaser.Scene {
    * @private
    */
   _restoreStarUpgrades(player) {
-    // 根據星星等級恢復對應的屬性
-    switch (player.starLevel) {
-    case 4:
-      player.maxBullets = 3;
-      // falls through — 繼續往下執行，累積所有效果
-    case 3:
-      player.bulletDamage = 2;
-      // falls through — 繼續往下執行
-    case 2:
-      if (player.starLevel === 2) {
-        player.maxBullets = 2;
-      }
-      // falls through — 繼續往下執行
-    case 1:
-      player.speed = player.baseSpeed * 1.3;
-      break;
-    }
+    // 各級效果累積
+    const { starLevel } = player;
+    if (starLevel >= 1) player.speed = player.baseSpeed * 1.3;
+    if (starLevel >= 2) player.maxBullets = 2;
+    if (starLevel >= 3) player.bulletDamage = 2;
+    if (starLevel >= 4) player.maxBullets = 3;
   }
 
   // ==========================================

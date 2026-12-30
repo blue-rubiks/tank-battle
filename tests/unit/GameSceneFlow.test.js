@@ -515,7 +515,7 @@ describe('GameScene 玩家建立與星級恢復', () => {
   });
 
   test.each([
-    [1, { speed: 156, maxBullets: 2, bulletDamage: 1 }],
+    [1, { speed: 156, maxBullets: 1, bulletDamage: 1 }],
     [2, { speed: 156, maxBullets: 2, bulletDamage: 1 }],
     [3, { speed: 156, maxBullets: 2, bulletDamage: 2 }],
     [4, { speed: 156, maxBullets: 3, bulletDamage: 2 }]
@@ -526,16 +526,6 @@ describe('GameScene 玩家建立與星級恢復', () => {
     expect(scene.player.speed).toBeCloseTo(expected.speed);
     expect(scene.player.maxBullets).toBe(expected.maxBullets);
     expect(scene.player.bulletDamage).toBe(expected.bulletDamage);
-  });
-
-  test('星級 2 恢復時應該設定 2 發子彈', () => {
-    const scene = new GameScene();
-    const player = { starLevel: 2, baseSpeed: 100, maxBullets: 1, bulletDamage: 1 };
-
-    scene._restoreStarUpgrades(player);
-
-    expect(player.maxBullets).toBe(2);
-    expect(player.speed).toBeCloseTo(130);
   });
 
   test('星級 0 不改變屬性', () => {

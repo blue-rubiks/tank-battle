@@ -22,7 +22,9 @@ export const TANK_CONFIG = {
   // 玩家坦克
   PLAYER_SPEED: 120,
   PLAYER_FIRE_RATE: 500,
-  PLAYER_MAX_BULLETS: 2,
+  PLAYER_MAX_BULLETS: 1,        // 同時在場的子彈數，與原版相同（敵人也是 1 發），星星 2 級起增加
+  // 打空時要等子彈消失才能再射：原版飛越全場約 1.7 秒，此速度約 2 秒
+  PLAYER_BULLET_SPEED: 400,
   PLAYER_LIVES: 3,
 
   // 玩家 grid-lock 移動手感

@@ -41,7 +41,7 @@ export default class Tank extends Phaser.Physics.Arcade.Sprite {
     this.fireRate = TANK_CONFIG.PLAYER_FIRE_RATE;
     this.lastFired = 0;
     this.maxBullets = TANK_CONFIG.PLAYER_MAX_BULLETS;
-    this.bulletSpeed = 200;
+    this.bulletSpeed = TANK_CONFIG.PLAYER_BULLET_SPEED;
     this.bulletDamage = 1;
 
     // 狀態
