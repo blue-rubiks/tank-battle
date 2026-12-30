@@ -781,6 +781,19 @@ describe('AIBlackboard', () => {
         expect(blackboard.assignedPatrolPoints.get('e1')).toBe(4);
       });
 
+      test('第一次 update 之前分配也不會分到牆裡的點', () => {
+        jest.spyOn(Math, 'random').mockReturnValue(0);
+        const map = makeMap();
+        // 原本會分到的滿分點（正上方）放一面牆
+        setTileAt(map, 416, OFFSET_Y + 80, TILE_TYPES.STEEL);
+        scene.levelData = { map };
+
+        const point = blackboard.assignPatrolPoint('e1', CENTER);
+
+        expect(point).toEqual({ x: 416, y: OFFSET_Y + 752 });
+        expect(blackboard.patrolPoints).toHaveLength(12);
+      });
+
       test('已被分配的點不會再分給其他敵人', () => {
         jest.spyOn(Math, 'random').mockReturnValue(0);
         blackboard.assignPatrolPoint('e1', CENTER);

@@ -570,6 +570,10 @@ export default class AIBlackboard {
    * @returns {Object|null} 巡邏點位置
    */
   assignPatrolPoint(enemyId, currentPos) {
+    // 第一輛敵人在場景 create() 就生成，早於第一次 update()：
+    // 不先過濾會分到牆裡的巡邏點，永遠走不到
+    this._validatePatrolPoints();
+
     // 找出未被分配的巡邏點
     const assignedIndices = new Set(this.assignedPatrolPoints.values());
 
