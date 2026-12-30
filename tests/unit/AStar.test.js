@@ -89,6 +89,59 @@ describe('AStar', () => {
     expect(path).toBeNull();
   });
 
+  describe('findPathToBrick - 目標被磚牆圍住', () => {
+    const enclose = (map, gx, gy, tile) => {
+      [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]].forEach(([x, y]) => { map[y][x] = tile; });
+    };
+    const find = (map, from, to) =>
+      AStar.findPathToBrick(toWorld(...from), toWorld(...to), map, TILE, OFFSET_Y);
+
+    test('應該走到磚牆前一格為止', () => {
+      const map = makeEmptyMap();
+      enclose(map, 10, 5, TILE_TYPES.BRICK);
+
+      const path = find(map, [2, 5], [10, 5]);
+
+      expect(path.map(p => [p.gridX, p.gridY])).toEqual([[3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5]]);
+    });
+
+    test('能繞開的磚牆都要繞開，不論繞多遠', () => {
+      const map = makeEmptyMap();
+      enclose(map, 10, 20, TILE_TYPES.BRICK);
+      // 橫牆只在最右側留缺口
+      for (let x = 0; x < 25; x++) map[10][x] = TILE_TYPES.BRICK;
+
+      const path = find(map, [2, 5], [10, 20]);
+
+      expect(path.find(p => p.gridY === 10).gridX).toBe(25);
+      expect(path.every(p => map[p.gridY][p.gridX] === TILE_TYPES.EMPTY)).toBe(true);
+    });
+
+    test('沿途沒有非穿過不可的磚牆時走到目標', () => {
+      const path = find(makeEmptyMap(), [2, 5], [6, 5]);
+
+      expect(path).toHaveLength(4);
+      expect(path[3]).toMatchObject({ gridX: 6, gridY: 5 });
+    });
+
+    test('已在磚牆前，或被鋼牆完全隔開時回傳 null', () => {
+      const map = makeEmptyMap();
+      enclose(map, 10, 5, TILE_TYPES.BRICK);
+      expect(find(map, [8, 5], [10, 5])).toBeNull();
+
+      enclose(map, 10, 5, TILE_TYPES.STEEL);
+      expect(find(map, [2, 5], [10, 5])).toBeNull();
+    });
+
+    test('起點在地圖角落時不會讀取地圖外的格子', () => {
+      const map = makeEmptyMap();
+      enclose(map, 10, 5, TILE_TYPES.BRICK);
+
+      expect(find(map, [0, 0], [10, 5])).not.toBeNull();
+      expect(find(map, [25, 25], [10, 5])).not.toBeNull();
+    });
+  });
+
   describe('simplifyPath', () => {
     test('應該移除同方向的中間點', () => {
       const straight = [

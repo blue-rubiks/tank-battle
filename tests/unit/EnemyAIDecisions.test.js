@@ -41,6 +41,13 @@ const makeScene = (overrides = {}) => ({
   ...overrides
 });
 
+/** 用鋼牆圍住一格，讓它完全沒有路線可到 */
+const encloseWithSteel = (map, gx, gy) => {
+  [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]].forEach(([x, y]) => {
+    map[y][x] = TILE_TYPES.STEEL;
+  });
+};
+
 describe('EnemyAI 決策邏輯', () => {
   let scene;
   let tank;
@@ -498,6 +505,7 @@ describe('EnemyAI 決策邏輯', () => {
     });
 
     test('軸向相近且兩個方向都被擋時使用最安全方向', () => {
+      encloseWithSteel(scene.levelData.map, 8, 8);
       scene.levelData.map[5][6] = TILE_TYPES.BRICK;
       scene.levelData.map[6][5] = TILE_TYPES.BRICK;
       const safest = jest.spyOn(ai, '_chooseSafestDirection').mockReturnValue('left');
@@ -507,6 +515,7 @@ describe('EnemyAI 決策邏輯', () => {
     });
 
     test('沒有安全方向時維持原方向', () => {
+      encloseWithSteel(scene.levelData.map, 8, 5);
       jest.spyOn(ai, '_isDirectionSafe').mockReturnValue(false);
       jest.spyOn(ai, '_chooseSafestDirection').mockReturnValue(null);
 
@@ -1696,6 +1705,77 @@ describe('EnemyAI 決策邊界（變異測試補強）', () => {
     });
   });
 
+  describe('脫離死角（前方與側面都不通，目標被磚牆圍住）', () => {
+    // 坦克 (5,5)：下方水域、右側鋼牆；目標 (9,12) 四周是磚牆
+    const target = cell(9, 12);
+    const endOf = (path) => [path[path.length - 1].gridX, path[path.length - 1].gridY];
+    const encloseWithBrick = (gx, gy) => {
+      [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]].forEach(([x, y]) => {
+        scene.levelData.map[y][x] = TILE_TYPES.BRICK;
+      });
+    };
+
+    beforeEach(() => {
+      scene.levelData.map[6][5] = TILE_TYPES.WATER;
+      scene.levelData.map[5][6] = TILE_TYPES.STEEL;
+      encloseWithBrick(9, 12);
+      ai.desiredDirection = 'down';
+    });
+
+    test('一開始不在脫離狀態，一般找不到路徑時也不會進入', () => {
+      expect(ai.isEscaping).toBe(false);
+
+      ai._updatePath(target);
+
+      expect(ai.isEscaping).toBe(false);
+      expect(ai.currentPath).toBeNull();
+    });
+
+    test('應該改走到磚牆前的完整路線，並立即朝路線移動', () => {
+      const safest = jest.spyOn(ai, '_chooseSafestDirection');
+
+      ai._moveDirectly(target);
+
+      expect(ai.isEscaping).toBe(true);
+      const [x, y] = endOf(ai.currentPath);
+      // 停在磚牆外側：與目標相距兩格
+      expect(Math.abs(x - 9) + Math.abs(y - 12)).toBe(2);
+      expect(['left', 'up']).toContain(ai.desiredDirection);
+      expect(safest).not.toHaveBeenCalled();
+    });
+
+    test('脫離途中重算時應該依目標的最新位置更新路線', () => {
+      ai._moveDirectly(target);
+      encloseWithBrick(18, 5);
+
+      ai._updatePath(cell(18, 5));
+
+      expect(ai.isEscaping).toBe(true);
+      const [x, y] = endOf(ai.currentPath);
+      expect(Math.abs(x - 18) + Math.abs(y - 5)).toBe(2);
+    });
+
+    test('磚牆被打開、一般路徑可通時結束脫離', () => {
+      ai._moveDirectly(target);
+      scene.levelData.map[11][9] = TILE_TYPES.EMPTY;
+
+      ai._updatePath(target);
+
+      expect(ai.isEscaping).toBe(false);
+      expect(endOf(ai.currentPath)).toEqual([9, 12]);
+    });
+
+    test('走到磚牆前時結束脫離，交回直線移動', () => {
+      ai._moveDirectly(target);
+      Object.assign(tank, cell(9, 10));
+
+      ai._updatePath(target);
+
+      expect(ai.isEscaping).toBe(false);
+      expect(ai.currentPath).toBeNull();
+    });
+  });
+
   describe('_moveDirectly - 沿牆繞行滯後', () => {
     const moveTo = (dx, dy) => {
       ai._moveDirectly({ x: tank.x + dx, y: tank.y + dy });
@@ -1741,6 +1821,7 @@ describe('EnemyAI 決策邊界（變異測試補強）', () => {
 
     test('兩個方向都被擋時清除繞行並使用最安全方向', () => {
       moveTo(0, 100);
+      encloseWithSteel(scene.levelData.map, 5, 8);
       scene.levelData.map[5][4] = TILE_TYPES.BRICK;
       scene.levelData.map[5][6] = TILE_TYPES.BRICK;
       jest.spyOn(ai, '_chooseSafestDirection').mockReturnValue('up');

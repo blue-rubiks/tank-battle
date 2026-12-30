@@ -3,6 +3,11 @@
  * 用於敵人 AI 尋找到達目標的最佳路徑
  */
 
+import { TILE_TYPES } from './Constants';
+
+// 穿過一格磚牆的成本：高於繞過任何障礙物的步數（地圖僅 26×26）
+const BRICK_DETOUR_COST = 100;
+
 export default class AStar {
   /**
    * 尋找從起點到終點的路徑
@@ -10,9 +15,11 @@ export default class AStar {
    * @param {Object} goal - 終點 {x, y}
    * @param {Array} map - 地圖數據 (26x26)
    * @param {number} tileSize - 格子大小
+   * @param {number} offsetY - 遊戲場 Y 偏移
+   * @param {number} brickCost - 穿過一格磚牆的成本；預設 Infinity（不可通過）
    * @returns {Array} 路徑數組 [{x, y}, ...]
    */
-  static findPath(start, goal, map, tileSize = 32, offsetY = 0) {
+  static findPath(start, goal, map, tileSize = 32, offsetY = 0, brickCost = Infinity) {
     // 轉換世界座標到格子座標（扣除遊戲場 Y 偏移）
     const startNode = {
       x: Math.floor(start.x / tileSize),
@@ -70,7 +77,7 @@ export default class AStar {
       closedList.add(`${current.x},${current.y}`);
 
       // 檢查鄰居
-      const neighbors = this.getNeighbors(current, map);
+      const neighbors = this.getNeighbors(current, map, brickCost);
 
       for (const neighbor of neighbors) {
         const neighborKey = `${neighbor.x},${neighbor.y}`;
@@ -81,7 +88,7 @@ export default class AStar {
         }
 
         // 計算從起點到鄰居的成本
-        const gScore = current.g + 1;
+        const gScore = current.g + (map[neighbor.y][neighbor.x] === TILE_TYPES.BRICK ? brickCost : 1);
 
         // 檢查是否已經在開放列表中
         const existingNode = openList.find(
@@ -127,9 +134,10 @@ export default class AStar {
    * 獲取有效鄰居
    * @param {Object} node - 當前節點
    * @param {Array} map - 地圖數據
+   * @param {number} brickCost - 穿過磚牆的成本（Infinity = 不可通過）
    * @returns {Array} 鄰居數組
    */
-  static getNeighbors(node, map) {
+  static getNeighbors(node, map, brickCost = Infinity) {
     const neighbors = [];
     const directions = [
       { x: 0, y: -1 }, // 上
@@ -144,12 +152,35 @@ export default class AStar {
         y: node.y + dir.y
       };
 
-      if (this.isWalkable(neighbor, map)) {
+      const throughBrick = brickCost < Infinity && this.isValidNode(neighbor, map) &&
+        map[neighbor.y][neighbor.x] === TILE_TYPES.BRICK;
+
+      if (throughBrick || this.isWalkable(neighbor, map)) {
         neighbors.push(neighbor);
       }
     }
 
     return neighbors;
+  }
+
+  /**
+   * 目標被磚牆圍住（例如基地）時，尋找走到磚牆前為止的路徑
+   * 磚牆成本訂得很高，沿途能繞開的磚牆都會繞開，只在非穿過不可時才停在它前面
+   * @param {Object} start - 起點 {x, y}
+   * @param {Object} goal - 終點 {x, y}
+   * @param {Array} map - 地圖數據
+   * @param {number} tileSize - 格子大小
+   * @param {number} offsetY - 遊戲場 Y 偏移
+   * @returns {Array|null} 路徑；鋼牆 / 水域完全隔開，或已在磚牆前時為 null
+   */
+  static findPathToBrick(start, goal, map, tileSize, offsetY) {
+    const path = this.findPath(start, goal, map, tileSize, offsetY, BRICK_DETOUR_COST);
+    if (!path) return null;
+
+    const brickIndex = path.findIndex(({ gridX, gridY }) => map[gridY][gridX] === TILE_TYPES.BRICK);
+    const reachable = brickIndex === -1 ? path : path.slice(0, brickIndex);
+
+    return reachable.length > 0 ? reachable : null;
   }
 
   /**

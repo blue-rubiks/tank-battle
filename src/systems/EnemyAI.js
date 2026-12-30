@@ -88,6 +88,10 @@ export default class EnemyAI {
     // 擋住的方向還是不通、繞行方向仍可走就沿用，不每幀依 dx / dy 正負重選（否則會左右來回）
     this.detour = null;
 
+    // 正在走脫離死角的路線（目標被磚牆圍住，先繞到磚牆前）
+    // 重算路徑時要延續，否則會退回直線移動，又走回同一個死角
+    this.isEscaping = false;
+
     // 路徑更新優化
     this.pathUpdateIntervalChase = 500; // 追逐狀態更頻繁更新
     this.pathUpdateIntervalPatrol = 1000; // 巡邏狀態較少更新
@@ -618,13 +622,15 @@ export default class EnemyAI {
     const goal = { x: target.x, y: target.y };
 
     // 使用 A* 尋找路徑
-    const path = AStar.findPath(
-      start,
-      goal,
-      this.scene.levelData.map,
-      GAME_CONFIG.TILE_SIZE,
-      GAME_CONFIG.PLAY_OFFSET_Y
-    );
+    const { map } = this.scene.levelData;
+    let path = AStar.findPath(start, goal, map, GAME_CONFIG.TILE_SIZE, GAME_CONFIG.PLAY_OFFSET_Y);
+
+    if (this.isEscaping && !path) {
+      path = AStar.findPathToBrick(start, goal, map, GAME_CONFIG.TILE_SIZE, GAME_CONFIG.PLAY_OFFSET_Y);
+      this.isEscaping = path !== null;
+    } else {
+      this.isEscaping = false;
+    }
 
     if (path && path.length > 0) {
       this.currentPath = AStar.simplifyPath(path);
@@ -758,7 +764,16 @@ export default class EnemyAI {
       return;
     }
 
-    // 兩個方向都被阻擋，使用智能方向選擇
+    // 兩個方向都被阻擋（例如前方水域、側面鋼牆）：只退一步的話下一幀又會走回來，
+    // 改走繞到目標外圍磚牆的完整路線
+    this.isEscaping = true;
+    this._updatePath(target);
+    if (this.currentPath) {
+      this._followPath();
+      return;
+    }
+
+    // 沒有路線可走，使用智能方向選擇
     const safeDir = this._chooseSafestDirection();
     if (safeDir) {
       this._setMoveIntent(safeDir);
