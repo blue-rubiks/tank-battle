@@ -349,7 +349,6 @@ https://<用戶名>.github.io/<倉庫名>/
 **使用場景：**
 - ✅ 關卡地圖數據（`level_1.json` ~ `level_5.json`）
 - ✅ 敵人波次配置
-- ✅ 道具生成規則
 - ✅ 遊戲配置
 
 **範例：**
@@ -359,8 +358,8 @@ https://<用戶名>.github.io/<倉庫名>/
   "levelNumber": 1,
   "name": "關卡 1 - 新手村",
   "enemyWaves": [
-    { "type": "BASIC", "count": 8, "spawnInterval": 4000 },
-    { "type": "FAST", "count": 2, "spawnInterval": 5000 }
+    { "type": "BASIC", "count": 8 },
+    { "type": "FAST", "count": 2 }
   ],
   "map": [
     [0, 0, 0, 1, 1, 0, ...],  // 26x26 地圖

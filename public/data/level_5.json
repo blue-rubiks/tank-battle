@@ -13,10 +13,10 @@
   ],
 
   "enemyWaves": [
-    { "type": "BASIC", "count": 3, "spawnInterval": 2000 },
-    { "type": "FAST", "count": 7, "spawnInterval": 2500 },
-    { "type": "POWER", "count": 6, "spawnInterval": 3000 },
-    { "type": "ARMOR", "count": 5, "spawnInterval": 3500 }
+    { "type": "BASIC", "count": 3 },
+    { "type": "FAST", "count": 7 },
+    { "type": "POWER", "count": 6 },
+    { "type": "ARMOR", "count": 5 }
   ],
 
   "map": [
@@ -51,14 +51,13 @@
   "specialRules": {
     "maxEnemiesOnScreen": 5,
     "baseProtection": false,
-    "timeLimit": 0,
-    "powerUpChance": 0.25
+    "timeLimit": 0
   },
 
   "tips": [
     "這是最後的關卡，全力以赴！",
     "敵人數量眾多，優先保護基地",
     "善用所有地形優勢",
-    "道具出現率提高，把握機會"
+    "擊毀第 4、11、18 輛敵人會出現道具，把握機會"
   ]
 }

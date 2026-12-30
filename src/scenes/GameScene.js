@@ -208,8 +208,8 @@ export default class GameScene extends Phaser.Scene {
       ],
 
       enemyWaves: [
-        { type: 'BASIC', count: 10, spawnInterval: 3000 },
-        { type: 'FAST', count: 3, spawnInterval: 3000 }
+        { type: 'BASIC', count: 10 },
+        { type: 'FAST', count: 3 }
       ],
 
       // 簡單的地圖（只有邊框和基地保護牆）
@@ -1031,7 +1031,7 @@ export default class GameScene extends Phaser.Scene {
     this.enemies.add(enemy);
     this.collisionSystem.addEnemy(enemy);
 
-    // 繼續生成下一個
+    // 繼續生成下一個（原版為 190 − 4 × 關卡 影格，第 1～5 關約 3.1～2.8 秒）
     if (this.enemyQueue.length > 0) {
       this.time.delayedCall(3000, () => this.spawnNextEnemy());
     }
@@ -1241,7 +1241,7 @@ export default class GameScene extends Phaser.Scene {
     this.gameState.enemiesKilled++;
     this.updateEnemies();
 
-    // 經典模式：第 4、11、18 輛敵人掉落道具
+    // 經典模式：道具只來自第 4、11、18 輛敵人，沒有隨機掉落
     const powerUpTriggers = [4, 11, 18];
     if (powerUpTriggers.includes(this.gameState.enemiesKilled)) {
       // getRandomEmptyPosition 找不到空位時會退回地圖中央，必定有位置

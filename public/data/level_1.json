@@ -13,8 +13,8 @@
   ],
 
   "enemyWaves": [
-    { "type": "BASIC", "count": 8, "spawnInterval": 4000 },
-    { "type": "FAST", "count": 2, "spawnInterval": 5000 }
+    { "type": "BASIC", "count": 8 },
+    { "type": "FAST", "count": 2 }
   ],
 
   "map": [
@@ -49,8 +49,7 @@
   "specialRules": {
     "maxEnemiesOnScreen": 3,
     "baseProtection": false,
-    "timeLimit": 0,
-    "powerUpChance": 0.15
+    "timeLimit": 0
   },
 
   "tips": [

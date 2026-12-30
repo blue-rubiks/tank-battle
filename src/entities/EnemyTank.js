@@ -129,21 +129,7 @@ export default class EnemyTank extends Tank {
       this.scene.audioManager.playSFX('enemydestroy', 0.7);
     }
 
-    // 有機率掉落道具
-    this._tryDropPowerUp();
-
     this.destroy();
-  }
-
-  /**
-   * 嘗試掉落道具
-   * @private
-   */
-  _tryDropPowerUp() {
-    // 10% 機率掉落道具
-    if (Math.random() < 0.1 && this.scene.spawnPowerUp) {
-      this.scene.spawnPowerUp(this.x, this.y);
-    }
   }
 
   /**

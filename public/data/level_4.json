@@ -13,10 +13,10 @@
   ],
 
   "enemyWaves": [
-    { "type": "BASIC", "count": 4, "spawnInterval": 2500 },
-    { "type": "FAST", "count": 6, "spawnInterval": 3000 },
-    { "type": "POWER", "count": 4, "spawnInterval": 3500 },
-    { "type": "ARMOR", "count": 3, "spawnInterval": 4000 }
+    { "type": "BASIC", "count": 4 },
+    { "type": "FAST", "count": 6 },
+    { "type": "POWER", "count": 4 },
+    { "type": "ARMOR", "count": 3 }
   ],
 
   "map": [
@@ -51,8 +51,7 @@
   "specialRules": {
     "maxEnemiesOnScreen": 4,
     "baseProtection": false,
-    "timeLimit": 0,
-    "powerUpChance": 0.22
+    "timeLimit": 0
   },
 
   "tips": [

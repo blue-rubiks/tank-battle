@@ -14,7 +14,6 @@ const makeMockScene = () => ({
   bullets: { getChildren: () => [] },
   player: { addScore: jest.fn() },
   audioManager: { playSFX: jest.fn() },
-  spawnPowerUp: jest.fn(),
   createExplosion: jest.fn()
 });
 
@@ -274,7 +273,6 @@ describe('EnemyTank', () => {
       expect(scene.audioManager.playSFX).toHaveBeenCalledWith('enemydestroy', 0.7);
       expect(scene.createExplosion).toHaveBeenCalledWith(40, 50);
       expect(enemy.isDestroyed).toBe(true);
-      expect(scene.spawnPowerUp).not.toHaveBeenCalled();
     });
 
     test('血量低於零也應該死亡', () => {
@@ -284,29 +282,9 @@ describe('EnemyTank', () => {
       expect(enemy.isDestroyed).toBe(true);
     });
 
-    test('有 10% 機率在原地掉落道具', () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0.09);
-      const enemy = new EnemyTank(scene, 40, 50, 'BASIC');
-
-      enemy.takeDamage(1);
-
-      expect(scene.spawnPowerUp).toHaveBeenCalledWith(40, 50);
-    });
-
-    test('剛好 10% 時不掉落', () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0.1);
-      const enemy = new EnemyTank(scene, 40, 50, 'BASIC');
-
-      enemy.takeDamage(1);
-
-      expect(scene.spawnPowerUp).not.toHaveBeenCalled();
-    });
-
-    test('場景缺少玩家、音效、道具生成時也能死亡', () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0);
+    test('場景缺少玩家、音效時也能死亡', () => {
       scene.player = null;
       scene.audioManager = { };
-      delete scene.spawnPowerUp;
       const enemy = new EnemyTank(scene, 0, 0, 'BASIC');
 
       expect(() => enemy.takeDamage(1)).not.toThrow();

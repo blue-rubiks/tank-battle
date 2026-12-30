@@ -383,8 +383,8 @@ describe('GameScene 預設關卡', () => {
     expect(level.basePosition).toEqual({ x: 12, y: 24 });
     expect(level.enemySpawns).toEqual([{ x: 0, y: 0 }, { x: 12, y: 0 }, { x: 24, y: 0 }]);
     expect(level.enemyWaves).toEqual([
-      { type: 'BASIC', count: 10, spawnInterval: 3000 },
-      { type: 'FAST', count: 3, spawnInterval: 3000 }
+      { type: 'BASIC', count: 10 },
+      { type: 'FAST', count: 3 }
     ]);
     expect(level.specialRules).toEqual({ maxEnemiesOnScreen: 3, baseProtection: false, timeLimit: 0 });
     expect(level.map).toHaveLength(26);
