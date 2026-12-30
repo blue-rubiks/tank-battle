@@ -390,6 +390,17 @@ describe('Tank', () => {
       expect(tank.active).toBe(false);
     });
 
+    test('場景關閉時（fromScene）只清理，不產生爆炸', () => {
+      const superDestroy = jest.spyOn(Object.getPrototypeOf(Tank.prototype), 'destroy');
+
+      tank.destroy(true);
+
+      expect(scene.createExplosion).not.toHaveBeenCalled();
+      expect(tank.active).toBe(false);
+      expect(superDestroy).toHaveBeenCalledWith(true);
+      superDestroy.mockRestore();
+    });
+
     test('重複摧毀只處理一次', () => {
       tank.destroy();
       tank.destroy();

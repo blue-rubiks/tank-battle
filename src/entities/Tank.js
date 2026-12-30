@@ -226,19 +226,21 @@ export default class Tank extends Phaser.Physics.Arcade.Sprite {
 
   /**
    * 摧毀坦克
+   * @param {boolean} [fromScene] - 由 Phaser 在場景關閉時呼叫（過關、回主選單）：
+   *   只清理不爆炸，否則每次離開關卡，場上所有坦克都會發出爆炸聲
    */
-  destroy() {
+  destroy(fromScene) {
     if (this.isDestroyed) return;
 
     this.isDestroyed = true;
 
     // 建立爆炸特效（由場景實作）
-    if (this.scene.createExplosion) {
+    if (!fromScene && this.scene.createExplosion) {
       this.scene.createExplosion(this.x, this.y);
     }
 
     // 移除精靈
-    super.destroy();
+    super.destroy(fromScene);
   }
 
   /**

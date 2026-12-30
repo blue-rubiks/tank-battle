@@ -332,8 +332,8 @@ export default class PlayerTank extends Tank {
   /**
    * 摧毀時清理資源
    */
-  destroy() {
+  destroy(fromScene) {
     this._removeShield();
-    super.destroy();
+    super.destroy(fromScene);
   }
 }

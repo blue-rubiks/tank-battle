@@ -147,6 +147,18 @@ describe('EnemyTank', () => {
       expect(enemy.isDestroyed).toBe(true);
     });
 
+    test('場景關閉時（fromScene）清理 AI 但不產生爆炸', () => {
+      const enemy = new EnemyTank(scene, 0, 0, 'BASIC');
+      const ai = { update: jest.fn(), destroy: jest.fn() };
+      enemy.setAI(ai);
+      scene.createExplosion = jest.fn();
+
+      enemy.destroy(true);
+
+      expect(ai.destroy).toHaveBeenCalledTimes(1);
+      expect(scene.createExplosion).not.toHaveBeenCalled();
+    });
+
     test('AI 沒有 destroy 方法時也能摧毀', () => {
       const enemy = new EnemyTank(scene, 0, 0, 'BASIC');
       enemy.setAI({ update: jest.fn() });

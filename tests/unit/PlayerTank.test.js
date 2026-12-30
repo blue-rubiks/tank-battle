@@ -428,6 +428,16 @@ describe('PlayerTank', () => {
       expect(player.shieldSprite.setPosition).not.toHaveBeenCalled();
     });
 
+    test('場景關閉時（fromScene）移除護盾但不產生爆炸', () => {
+      player.applyPowerUp('HELMET');
+      mockScene.createExplosion = jest.fn();
+
+      player.destroy(true);
+
+      expect(player.shieldSprite).toBeNull();
+      expect(mockScene.createExplosion).not.toHaveBeenCalled();
+    });
+
     test('摧毀時應該移除護盾', () => {
       player.applyPowerUp('HELMET');
       const sprite = player.shieldSprite;
