@@ -362,7 +362,10 @@ export default class CollisionSystem {
   }
 
   addBullet(bullet) {
-    this.bulletGroup.add(bullet);
+    // 子彈由物件池重複使用且不會離開此群組；重複 add 每次都會多註冊一個 destroy 監聽器
+    if (!this.bulletGroup.contains(bullet)) {
+      this.bulletGroup.add(bullet);
+    }
   }
 
   addWall(wall) {

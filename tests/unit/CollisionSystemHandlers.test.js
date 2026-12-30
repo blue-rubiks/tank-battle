@@ -5,7 +5,7 @@
 
 import CollisionSystem from '../../src/systems/CollisionSystem';
 
-const makeGroup = (name) => ({ name, add: jest.fn(), clear: jest.fn() });
+const makeGroup = (name) => ({ name, add: jest.fn(), clear: jest.fn(), contains: jest.fn(() => false) });
 
 const makeScene = () => ({
   physics: {
@@ -101,6 +101,16 @@ describe('CollisionSystem - 群組與規則', () => {
   describe('加入物件', () => {
     beforeEach(() => {
       collision.init();
+    });
+
+    test('重複使用的子彈已在群組中時不再加入（避免累積 destroy 監聽器）', () => {
+      const bullet = {};
+      collision.addBullet(bullet);
+      collision.bulletGroup.contains.mockReturnValue(true);
+      collision.addBullet(bullet);
+
+      expect(collision.bulletGroup.contains).toHaveBeenCalledWith(bullet);
+      expect(collision.bulletGroup.add).toHaveBeenCalledTimes(1);
     });
 
     test('玩家與敵人加入後應該啟用世界邊界碰撞', () => {

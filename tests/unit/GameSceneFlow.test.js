@@ -57,6 +57,7 @@ const makeGroup = () => {
       if (i !== -1) children.splice(i, 1);
     }),
     clear: jest.fn(() => { children.length = 0; }),
+    contains: (obj) => children.includes(obj),
     getChildren: () => children
   };
 };
