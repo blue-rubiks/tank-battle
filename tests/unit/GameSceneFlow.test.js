@@ -270,17 +270,36 @@ describe('GameScene.create - 完整建立流程', () => {
     const [event, handler] = scene.pauseKey.on.mock.calls[0];
     expect(event).toBe('down');
 
-    handler();
+    handler(scene.pauseKey, { repeat: false });
 
     expect(scene.scene.pause).toHaveBeenCalled();
     expect(scene.scene.launch).toHaveBeenCalledWith(SCENES.PAUSE);
+  });
+
+  test('按住 P 的自動重複不應該再次暫停', () => {
+    const [, handler] = scene.pauseKey.on.mock.calls[0];
+
+    handler(scene.pauseKey, { repeat: true });
+
+    expect(scene.scene.pause).not.toHaveBeenCalled();
+    expect(scene.scene.launch).not.toHaveBeenCalled();
+  });
+
+  test('按下空白鍵應該記下一次射擊，留給下一次 update 處理', () => {
+    const [event, handler] = scene.fireKey.on.mock.calls[0];
+    expect(event).toBe('down');
+    expect(scene.fireRequested).toBe(false);
+
+    handler();
+
+    expect(scene.fireRequested).toBe(true);
   });
 
   test('按 P 暫停前應該先停掉引擎聲（暫停後 update 不再執行）', () => {
     const loop = jest.spyOn(scene.audioManager, 'setLoop');
     const [, handler] = scene.pauseKey.on.mock.calls[0];
 
-    handler();
+    handler(scene.pauseKey, { repeat: false });
 
     expect(loop).toHaveBeenCalledWith('move', false);
     expect(loop.mock.invocationCallOrder[0]).toBeLessThan(scene.scene.pause.mock.invocationCallOrder[0]);
@@ -1687,18 +1706,19 @@ describe('GameScene.handlePlayerInput', () => {
 
   test('剛按下空白鍵時射擊，並記錄射擊數', () => {
     const shoot = jest.spyOn(scene.player, 'shoot');
-    const justDown = jest.spyOn(Phaser.Input.Keyboard, 'JustDown').mockReturnValue(true);
+    scene.fireRequested = true;
 
     scene.handlePlayerInput();
+    // 一次按下只射一發，下一幀不再射擊
+    scene.handlePlayerInput();
 
-    expect(justDown).toHaveBeenCalledWith(scene.fireKey);
-    expect(shoot).toHaveBeenCalled();
+    expect(shoot).toHaveBeenCalledTimes(1);
     expect(scene.stageStats.bulletsShot).toBe(1);
   });
 
   test('冷卻中或子彈已達上限（沒有射出）時不計入射擊數', () => {
     jest.spyOn(scene.player, 'shoot').mockReturnValue(null);
-    jest.spyOn(Phaser.Input.Keyboard, 'JustDown').mockReturnValue(true);
+    scene.fireRequested = true;
 
     scene.handlePlayerInput();
 

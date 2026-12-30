@@ -412,10 +412,16 @@ describe('PauseScene.create', () => {
   });
 
   test('P 與 Esc 都可以繼續遊戲', () => {
-    scene.keyHandlers['keydown-P']();
+    scene.keyHandlers['keydown-P']({ repeat: false });
     scene.keyHandlers['keydown-ESC']();
 
     expect(scene.scene.resume).toHaveBeenCalledTimes(2);
+  });
+
+  test('按住 P 的自動重複不應該繼續遊戲', () => {
+    scene.keyHandlers['keydown-P']({ repeat: true });
+
+    expect(scene.scene.resume).not.toHaveBeenCalled();
   });
 
   test('按鈕的滑入 / 滑出效果不應該拋錯', () => {

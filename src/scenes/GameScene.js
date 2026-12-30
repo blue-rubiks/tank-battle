@@ -60,6 +60,9 @@ export default class GameScene extends Phaser.Scene {
     this.uiVisible = true;
     this.uiElements = [];
 
+    // 按下空白鍵後，等待下一次 update 處理的射擊
+    this.fireRequested = false;
+
     // 是否已觸發過關 / 遊戲結束（只能觸發一次；Phaser 重新開始時沿用同一個實例，需在此重設）
     this.isEnding = false;
   }
@@ -954,8 +957,16 @@ export default class GameScene extends Phaser.Scene {
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.P);
     this.toggleUIKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
 
+    // 用事件記下「按過」而非在 update 輪詢 JustDown：
+    // 低幀率時按下與放開可能落在同一幀，輪詢會漏掉這一發
+    this.fireKey.on('down', () => {
+      this.fireRequested = true;
+    });
+
     // 暫停（場景暫停後 update 不再執行，先停掉引擎聲）
-    this.pauseKey.on('down', () => {
+    // 恢復後按鍵狀態已重設，仍按著 P 時的自動重複會被當成新的一次按下，必須略過
+    this.pauseKey.on('down', (key, event) => {
+      if (event.repeat) return;
       this.audioManager.setLoop('move', false);
       this.scene.pause();
       this.scene.launch(SCENES.PAUSE);
@@ -1557,8 +1568,11 @@ export default class GameScene extends Phaser.Scene {
       this.player.stop();
     }
 
-    if (Phaser.Input.Keyboard.JustDown(this.fireKey) && this.player.shoot()) {
-      this.recordStat('bulletsShot');
+    if (this.fireRequested) {
+      this.fireRequested = false;
+      if (this.player.shoot()) {
+        this.recordStat('bulletsShot');
+      }
     }
 
     return inputDirection !== null;

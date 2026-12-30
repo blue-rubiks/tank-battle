@@ -137,8 +137,7 @@ const Phaser = {
 
   Input: {
     Keyboard: {
-      KeyCodes: { SPACE: 32, P: 80, TAB: 9 },
-      JustDown: () => false
+      KeyCodes: { SPACE: 32, P: 80, TAB: 9 }
     }
   },
 

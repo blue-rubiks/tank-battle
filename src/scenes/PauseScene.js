@@ -81,7 +81,10 @@ export default class PauseScene extends Phaser.Scene {
 
     // Stryker restore all
     // 鍵盤
-    this.input.keyboard.on('keydown-P', () => this.resumeGame());
+    // 按住 P 的自動重複不算：否則會在暫停與繼續之間快速來回
+    this.input.keyboard.on('keydown-P', (event) => {
+      if (!event.repeat) this.resumeGame();
+    });
     this.input.keyboard.on('keydown-ESC', () => this.resumeGame());
   }
 
