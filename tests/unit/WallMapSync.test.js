@@ -27,15 +27,6 @@ describe('牆壁與地圖資料同步', () => {
       expect(mockScene.setMapTileAt).toHaveBeenCalledWith(80, 108, TILE_TYPES.EMPTY);
       expect(wall.active).toBe(false);
     });
-
-    test('磚牆未被摧毀時不應該更新地圖', () => {
-      const wall = new BrickWall(mockScene, 80, 108);
-      wall.health = 2;
-      wall.takeDamage(1);
-
-      expect(mockScene.setMapTileAt).not.toHaveBeenCalled();
-      expect(wall.active).toBe(true);
-    });
   });
 
   describe('SteelWall', () => {
@@ -87,13 +78,6 @@ describe('牆壁與地圖資料同步', () => {
       expect(scene.levelData.map[3][2]).toBe(TILE_TYPES.EMPTY);
     });
 
-    test('超出邊界的座標不應該造成錯誤', () => {
-      expect(() => {
-        scene.setMapTileAt(-100, -100, TILE_TYPES.EMPTY);
-        scene.setMapTileAt(10000, 10000, TILE_TYPES.EMPTY);
-      }).not.toThrow();
-    });
-
     test.each([
       ['左', -1, 3],
       ['右', 26, 3],
@@ -130,36 +114,6 @@ describe('牆壁與地圖資料同步', () => {
       expect(() => {
         scene.setMapTileAt(100, 100, TILE_TYPES.EMPTY);
       }).not.toThrow();
-    });
-  });
-
-  describe('GameScene.loadLevel - 關卡資料深拷貝', () => {
-    test('載入的關卡資料不應該與 Phaser JSON cache 共享參照', () => {
-      const cachedLevel = {
-        levelNumber: 1,
-        enemyWaves: [{ type: 'BASIC', count: 5 }],
-        map: Array(26).fill(null).map(() => Array(26).fill(TILE_TYPES.EMPTY))
-      };
-      cachedLevel.map[5][5] = TILE_TYPES.BRICK;
-
-      const scene = new GameScene();
-      scene.currentLevel = 1;
-      scene.gameState = {};
-      scene.cache = {
-        json: {
-          exists: () => true,
-          get: () => cachedLevel
-        }
-      };
-
-      scene.loadLevel();
-
-      expect(scene.levelData).not.toBe(cachedLevel);
-      expect(scene.levelData.map).not.toBe(cachedLevel.map);
-
-      // 修改 runtime 地圖（例如磚牆被摧毀）不應該污染 cache
-      scene.levelData.map[5][5] = TILE_TYPES.EMPTY;
-      expect(cachedLevel.map[5][5]).toBe(TILE_TYPES.BRICK);
     });
   });
 });

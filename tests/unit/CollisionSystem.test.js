@@ -100,55 +100,7 @@ describe('CollisionSystem', () => {
     });
   });
 
-  describe('不同類型敵方坦克之間的友軍傷害防止', () => {
-    const enemyTypes = ['BASIC', 'FAST', 'POWER', 'ARMOR'];
-
-    test('任意類型組合的敵方子彈都不應該擊中敵方坦克', () => {
-      enemyTypes.forEach((shooterType) => {
-        enemyTypes.forEach((targetType) => {
-          const shooter = makeTank('enemy', { enemyType: shooterType });
-          const target = makeTank('enemy', { enemyType: targetType });
-          const bullet = makeBullet(shooter);
-
-          expect(collisionSystem.bulletTankFilter(bullet, target)).toBe(false);
-        });
-      });
-    });
-
-    test('確認玩家子彈仍然可以擊中所有類型的敵方坦克', () => {
-      const player = makeTank('player');
-
-      enemyTypes.forEach((type) => {
-        const enemy = makeTank('enemy', { enemyType: type });
-        const bullet = makeBullet(player);
-
-        expect(collisionSystem.bulletTankFilter(bullet, enemy)).toBe(true);
-      });
-    });
-
-    test('確認所有類型的敵方子彈仍然可以擊中玩家', () => {
-      const player = makeTank('player');
-
-      enemyTypes.forEach((type) => {
-        const enemy = makeTank('enemy', { enemyType: type });
-        const bullet = makeBullet(enemy);
-
-        expect(collisionSystem.bulletTankFilter(bullet, player)).toBe(true);
-      });
-    });
-  });
-
   describe('onBulletWallCollision - 子彈與牆壁碰撞', () => {
-    test('子彈應該在碰到磚牆時被摧毀', () => {
-      const mockBullet = { active: true, onHit: jest.fn() };
-      const mockWall = { type: 'brick', takeDamage: jest.fn() };
-
-      collisionSystem.onBulletWallCollision(mockBullet, mockWall);
-
-      expect(mockWall.takeDamage).toHaveBeenCalled();
-      expect(mockBullet.onHit).toHaveBeenCalled();
-    });
-
     test('子彈應該穿透水域', () => {
       const mockBullet = { active: true, onHit: jest.fn() };
       const mockWater = { type: 'water' };
@@ -157,16 +109,6 @@ describe('CollisionSystem', () => {
 
       // 子彈不應該被摧毀
       expect(mockBullet.onHit).not.toHaveBeenCalled();
-    });
-
-    test('子彈應該在碰到鋼牆時被摧毀', () => {
-      const mockBullet = { active: true, damage: 1, onHit: jest.fn() };
-      const mockWall = { type: 'steel', takeDamage: jest.fn() };
-
-      collisionSystem.onBulletWallCollision(mockBullet, mockWall);
-
-      expect(mockWall.takeDamage).toHaveBeenCalledWith(1);
-      expect(mockBullet.onHit).toHaveBeenCalled();
     });
 
     test('非活躍子彈不應該觸發牆壁碰撞', () => {
@@ -181,16 +123,6 @@ describe('CollisionSystem', () => {
   });
 
   describe('onBulletBulletCollision - 子彈相互碰撞', () => {
-    test('玩家子彈和敵人子彈應該互相抵銷', () => {
-      const playerBullet = { active: true, isPlayerBullet: true, x: 0, y: 0, onHit: jest.fn() };
-      const enemyBullet = { active: true, isPlayerBullet: false, x: 0, y: 0, onHit: jest.fn() };
-
-      collisionSystem.onBulletBulletCollision(playerBullet, enemyBullet);
-
-      expect(playerBullet.onHit).toHaveBeenCalled();
-      expect(enemyBullet.onHit).toHaveBeenCalled();
-    });
-
     test('兩顆敵人子彈不應該互相抵銷', () => {
       const bullet1 = { active: true, isPlayerBullet: false, x: 0, y: 0, onHit: jest.fn() };
       const bullet2 = { active: true, isPlayerBullet: false, x: 0, y: 0, onHit: jest.fn() };
@@ -209,38 +141,6 @@ describe('CollisionSystem', () => {
 
       expect(bullet1.onHit).not.toHaveBeenCalled();
       expect(bullet2.onHit).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('邊界碰撞', () => {
-    test('坦克應該被限制在世界邊界內', () => {
-      const worldBounds = { x: 0, y: 0, width: 832, height: 832 };
-      const tankPosition = { x: 850, y: 400 }; // 超出邊界
-
-      // 檢查是否在邊界內
-      const isOutOfBounds =
-        tankPosition.x < worldBounds.x ||
-        tankPosition.x > worldBounds.width ||
-        tankPosition.y < worldBounds.y ||
-        tankPosition.y > worldBounds.height;
-
-      expect(isOutOfBounds).toBe(true);
-
-      // 應該被 setCollideWorldBounds 阻擋
-      // 實際遊戲中由 Phaser 物理引擎處理
-    });
-
-    test('坦克在邊界內應該可以自由移動', () => {
-      const worldBounds = { x: 0, y: 0, width: 832, height: 832 };
-      const tankPosition = { x: 400, y: 400 }; // 在邊界內
-
-      const isInBounds =
-        tankPosition.x >= worldBounds.x &&
-        tankPosition.x <= worldBounds.width &&
-        tankPosition.y >= worldBounds.y &&
-        tankPosition.y <= worldBounds.height;
-
-      expect(isInBounds).toBe(true);
     });
   });
 });

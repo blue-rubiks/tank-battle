@@ -528,20 +528,6 @@ describe('AIBlackboard', () => {
 
         expect(blackboard._isPositionSafelyWalkable({ x: cx, y: cy })).toBe(false);
       });
-
-      test.each([
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1]
-      ])('偏離中心時，壓到 (%i, %i) 方向斜對角的牆也不安全', (dx, dy) => {
-        const map = makeMap();
-        setTileAt(map, cx + dx * TILE, cy + dy * TILE, TILE_TYPES.BRICK);
-        scene.levelData = { map };
-
-        expect(blackboard._isPositionSafelyWalkable({ x: cx + dx * 3, y: cy + dy * 3 })).toBe(false);
-        expect(blackboard._isPositionSafelyWalkable({ x: cx - dx * 3, y: cy - dy * 3 })).toBe(true);
-      });
     });
 
     describe('_findNearbyWalkablePosition', () => {

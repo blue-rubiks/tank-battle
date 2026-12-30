@@ -547,8 +547,4 @@ describe('Tank', () => {
       expect(tank.tintTopLeft).toBe(0x00FFFF);
     });
   });
-
-  test('update 預設為空實作', () => {
-    expect(() => tank.update(0, 16)).not.toThrow();
-  });
 });

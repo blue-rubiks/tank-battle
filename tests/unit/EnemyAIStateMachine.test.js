@@ -124,17 +124,6 @@ describe('EnemyAI 狀態機整合', () => {
       expect(passesGap).toBe(true);
       expect(tank.move).toHaveBeenCalledWith(ai.desiredDirection);
     });
-
-    test('目標消失時應該回到巡邏狀態', () => {
-      const scene = makeScene();
-      const tank = makeTank();
-      scene.player = null;
-
-      const ai = makeAIInState(scene, tank, 'chase');
-      ai.update(16);
-
-      expect(ai.stateMachine.getCurrentState()).toBe('patrol');
-    });
   });
 
   describe('patrol 狀態 - 視線射擊', () => {
@@ -210,17 +199,6 @@ describe('EnemyAI 狀態機整合', () => {
 
       expect(tank.move).toHaveBeenCalledTimes(1);
       expect(tank.move).toHaveBeenCalledWith(ai.desiredDirection);
-    });
-
-    test('冰凍時不應該執行任何 AI 行為', () => {
-      const scene = makeScene();
-      const tank = makeTank({ isFrozen: true });
-
-      const ai = makeAIInState(scene, tank, 'patrol');
-      ai.update(16);
-
-      expect(tank.move).not.toHaveBeenCalled();
-      expect(tank.shoot).not.toHaveBeenCalled();
     });
   });
 

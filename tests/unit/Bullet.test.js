@@ -148,6 +148,26 @@ describe('Bullet - 子彈系統', () => {
   });
 
   describe('preUpdate - 邊界檢查', () => {
+    test('出界時應該觸發爆炸回饋（onHit）而非無聲消失', () => {
+      bullet.fire(100, 100, 'up', 200, 1, { faction: 'enemy' });
+      scene.physics.world.bounds.contains.mockReturnValue(false);
+
+      bullet.preUpdate(0, 16);
+
+      // 有擊中特效，且子彈停用回收
+      expect(scene.createHitEffect).toHaveBeenCalled();
+      expect(bullet.active).toBe(false);
+    });
+
+    test('界內飛行時不應該停用', () => {
+      bullet.fire(100, 100, 'up', 200, 1, { faction: 'enemy' });
+      scene.physics.world.bounds.contains.mockReturnValue(true);
+
+      bullet.preUpdate(0, 16);
+
+      expect(bullet.active).toBe(true);
+    });
+
     test('應該以子彈目前座標檢查世界邊界', () => {
       bullet.fire(123, 456, 'up', 200, 1, null);
       bullet.preUpdate(0, 16);
@@ -184,6 +204,17 @@ describe('Bullet - 子彈系統', () => {
   });
 
   describe('deactivate - 回收', () => {
+    test('應該停止移動並清除 owner', () => {
+      bullet.fire(100, 100, 'down', 200, 1, { faction: 'enemy' });
+      bullet.deactivate();
+
+      expect(bullet.active).toBe(false);
+      expect(bullet.visible).toBe(false);
+      expect(bullet.body.velocity.x).toBe(0);
+      expect(bullet.body.velocity.y).toBe(0);
+      expect(bullet.owner).toBeNull();
+    });
+
     test('沒有 body 時也可以停用', () => {
       bullet.fire(0, 0, 'up', 200, 1, { faction: 'enemy' });
       bullet.body = null;

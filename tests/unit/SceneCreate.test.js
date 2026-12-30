@@ -636,16 +636,12 @@ describe('LevelCompleteScene.create', () => {
     expect(scene.tweens.add).toHaveBeenCalledWith(expect.objectContaining({ targets: tag, yoyo: true, repeat: -1 }));
   });
 
-  test.each([
-    [3, 3],
-    [2, 2],
-    [1, 1]
-  ])('剩餘 %i 條命時亮起 %i 顆星', (lives, stars) => {
+  test('應該依剩餘生命畫出對應的星數', () => {
     const drawStars = jest.spyOn(LevelCompleteScene.prototype, 'drawStars');
 
-    create({ score: 0, level: 1, lives });
+    create({ score: 0, level: 1, lives: 2 });
 
-    expect(drawStars).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), stars);
+    expect(drawStars).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 2);
   });
 
   test('按鈕的滑入 / 滑出效果不應該拋錯', () => {

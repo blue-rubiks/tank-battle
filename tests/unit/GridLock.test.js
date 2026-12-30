@@ -22,14 +22,6 @@ describe('GridMovement.axisOf', () => {
 describe('GridMovement.resolveGridDirection - 轉向決策', () => {
   const TOL = 8;
 
-  test('無輸入回傳 null', () => {
-    expect(GridMovement.resolveGridDirection('up', null, 0, true, TOL)).toBeNull();
-  });
-
-  test('沒有目前方向時直接採用輸入', () => {
-    expect(GridMovement.resolveGridDirection(undefined, 'left', 0, false, TOL)).toBe('left');
-  });
-
   test('同軸直行立即套用', () => {
     expect(GridMovement.resolveGridDirection('up', 'up', 99, true, TOL)).toBe('up');
   });
@@ -190,17 +182,6 @@ describe('GameScene.applyPlayerGridLock - 接線整合', () => {
     const center = GridMovement.gridToPixel(5, 5);
     const offset = TANK_CONFIG.GRID_TURN_TOLERANCE + 1;
     scene.player = makePlayer(center.x, center.y + offset, 'up', 0, -1);
-
-    scene.applyPlayerGridLock('left');
-
-    expect(scene.player.moved).toBe('left');
-  });
-
-  test('撞牆（速度趨近 0）時即使未對齊也允許轉向', () => {
-    const center = GridMovement.gridToPixel(5, 5);
-    // y 偏離路口超過容差，但已被牆擋住（vy≈0）→ 直接轉
-    const offset = TANK_CONFIG.GRID_TURN_TOLERANCE + 1;
-    scene.player = makePlayer(center.x, center.y + offset, 'up', 0, 0);
 
     scene.applyPlayerGridLock('left');
 

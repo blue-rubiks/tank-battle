@@ -1,7 +1,6 @@
 /**
- * 冰地滑行測試（真實實作）
- * 冰上放開方向鍵時坦克應該滑行（由阻力自然減速），
- * 多塊冰地同時存在時進出旗標不可互踩
+ * 冰地 / 森林聚合判定測試（真實實作）
+ * 多塊冰地或森林同時存在時，進出旗標不可互踩（滑行本身見 Tank.test.js）
  */
 
 import Tank from '../../src/entities/Tank';
@@ -18,7 +17,7 @@ const makeMockScene = () => ({
   bullets: { getChildren: () => [] }
 });
 
-describe('冰地滑行', () => {
+describe('多塊地形的進出判定', () => {
   let scene;
   let tank;
 
@@ -27,66 +26,7 @@ describe('冰地滑行', () => {
     tank = new Tank(scene, 100, 100, 'tank');
   });
 
-  describe('Tank.stop - 冰上滑行', () => {
-    test('一般地面停止時速度應該立即歸零', () => {
-      tank.move('right');
-      expect(tank.body.velocity.x).toBeGreaterThan(0);
-
-      tank.stop();
-
-      expect(tank.body.velocity.x).toBe(0);
-      expect(tank.body.velocity.y).toBe(0);
-    });
-
-    test('冰上停止時應該保留速度（靠阻力滑行減速）', () => {
-      tank.onIce = true;
-      tank.move('right');
-      const movingVelocity = tank.body.velocity.x;
-
-      tank.stop();
-
-      expect(tank.body.velocity.x).toBe(movingVelocity);
-    });
-
-    test('強制停止（冰凍）時冰上也應該立即歸零', () => {
-      tank.onIce = true;
-      tank.move('right');
-
-      tank.stop(true);
-
-      expect(tank.body.velocity.x).toBe(0);
-    });
-
-    test('冰凍效果應該強制停止冰上的坦克', () => {
-      tank.onIce = true;
-      tank.move('down');
-
-      tank.setFrozen(1000);
-
-      expect(tank.body.velocity.y).toBe(0);
-    });
-  });
-
   describe('Ice.onTankEnter / onTankExit', () => {
-    test('進入冰地應該降低阻力並設定旗標', () => {
-      const ice = new Ice(scene, 100, 100);
-
-      ice.onTankEnter(tank);
-
-      expect(tank.onIce).toBe(true);
-      expect(tank.body.drag.x).toBe(TANK_CONFIG.ICE_DRAG);
-    });
-
-    test('離開冰地應該恢復一般阻力', () => {
-      const ice = new Ice(scene, 100, 100);
-
-      ice.onTankEnter(tank);
-      ice.onTankExit(tank);
-
-      expect(tank.onIce).toBe(false);
-      expect(tank.body.drag.x).toBe(TANK_CONFIG.NORMAL_DRAG);
-    });
-
     test('跨越多塊冰地時阻力不應該被污染', () => {
       const iceA = new Ice(scene, 100, 100);
       const iceB = new Ice(scene, 132, 100);

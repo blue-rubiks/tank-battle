@@ -28,7 +28,7 @@ A complete remake of the classic NES game "Battle City" (Tank 1990) using modern
 - 🤖 **Smart AI** - Advanced AI: predictive shooting, line of sight, flanking, team coordination
 - 🗺️ **Diverse Terrain** - 7 terrain types (Brick, Steel, Water, Ice, Forest, etc.)
 - 💾 **Save System** - Auto-save progress, scores, settings, and play records (games, kills, shots, items, play time)
-- ✅ **High Quality** - 1458 unit tests, all passing, 100% mutation score (excluding annotated rendering code)
+- ✅ **High Quality** - 1377 unit tests, all passing, 100% mutation score (excluding annotated rendering code)
 
 ## 🎮 Controls
 
@@ -77,7 +77,7 @@ tank-battle/
 │   ├── systems/           # Game systems (AI, collision, etc.)
 │   ├── managers/          # Managers (audio, save)
 │   └── utils/             # Utilities (constants, state machine, A* algorithm)
-├── tests/                 # Test files (1458 tests)
+├── tests/                 # Test files (1377 tests)
 ├── public/                # Static assets
 │   └── data/             # Level data (5 levels)
 └── docs/                  # Technical documentation
@@ -147,9 +147,9 @@ npm run test:mutation
 ```
 
 Test Statistics:
-- Test Suites: 34
-- Test Cases: 1458
-- Test Code: 14,822 lines
+- Test Suites: 33
+- Test Cases: 1377
+- Test Code: 14,014 lines
 - Pass Rate: 100%
 - Mutation Score: 100% (excluding annotated rendering code / equivalent mutants; see [Mutation Testing](./docs/technical/MUTATION_TESTING.md), Chinese)
 

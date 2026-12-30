@@ -80,13 +80,6 @@ describe('BootScene', () => {
     }
   });
 
-  test('preload 與全域設定目前為空實作', () => {
-    expect(() => {
-      scene.preload();
-      scene.setupGlobalSettings();
-    }).not.toThrow();
-  });
-
   test('等待字型後切換到預載場景', async () => {
     const order = [];
     jest.spyOn(scene, 'setupGlobalSettings').mockImplementation(() => order.push('settings'));

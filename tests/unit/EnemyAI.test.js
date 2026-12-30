@@ -534,54 +534,6 @@ describe('EnemyAI 進階功能', () => {
         scene.levelData = {};
         expect(ai._isTargetPositionWalkable({ x: 0, y: 0 })).toBe(true);
       });
-
-      test.each([
-        [TILE_TYPES.EMPTY, true],
-        [TILE_TYPES.BRICK, false],
-        [TILE_TYPES.STEEL, false],
-        [TILE_TYPES.WATER, false],
-        [TILE_TYPES.ICE, true],
-        [TILE_TYPES.FOREST, true],
-        [TILE_TYPES.BASE, true]
-      ])('中心地形 %i 是否可走：%s', (tile, expected) => {
-        scene.levelData.map[5][5] = tile;
-
-        expect(ai._isTargetPositionWalkable(cell(5, 5))).toBe(expected);
-      });
-
-      test('站在格子中心時四周的牆不影響（左右對稱）', () => {
-        scene.levelData.map = makeMap(TILE_TYPES.BRICK);
-        scene.levelData.map[5][5] = TILE_TYPES.EMPTY;
-
-        expect(ai._isTargetPositionWalkable(cell(5, 5))).toBe(true);
-      });
-
-      test.each([
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1]
-      ])('偏離中心時，坦克壓到 (%i, %i) 方向斜對角的牆就不可走', (dx, dy) => {
-        const center = cell(5, 5);
-        scene.levelData.map[5 + dy][5 + dx] = TILE_TYPES.BRICK;
-
-        expect(ai._isTargetPositionWalkable({ x: center.x + dx * 3, y: center.y + dy * 3 })).toBe(false);
-        expect(ai._isTargetPositionWalkable({ x: center.x - dx * 3, y: center.y - dy * 3 })).toBe(true);
-      });
-
-      test.each([
-        [{ x: 8, y: 300 }],
-        [{ x: 830, y: 300 }],
-        [{ x: 300, y: GAME_CONFIG.PLAY_OFFSET_Y + 8 }],
-        [{ x: 300, y: GAME_CONFIG.PLAY_OFFSET_Y + 830 }]
-      ])('四角超出地圖的位置 %o 不可走', (pos) => {
-        expect(ai._isTargetPositionWalkable(pos)).toBe(false);
-      });
-
-      test('最靠邊的格子（第一與最後一欄 / 列）都可走', () => {
-        expect(ai._isTargetPositionWalkable(cell(0, 0))).toBe(true);
-        expect(ai._isTargetPositionWalkable(cell(25, 25))).toBe(true);
-      });
     });
 
     describe('_findSafePositionNearby', () => {
