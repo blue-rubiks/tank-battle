@@ -5,6 +5,7 @@
 
 import Phaser from 'phaser';
 import { DEPTHS, TANK_CONFIG } from '../utils/Constants';
+import { isTankOnTile } from '../utils/Helpers';
 
 export default class Ice extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y) {
@@ -54,8 +55,6 @@ export default class Ice extends Phaser.GameObjects.Sprite {
    * @returns {boolean}
    */
   isOverlapping(tank) {
-    const bounds1 = this.getBounds();
-    const bounds2 = tank.getBounds();
-    return Phaser.Geom.Intersects.RectangleToRectangle(bounds1, bounds2);
+    return isTankOnTile(tank, this);
   }
 }

@@ -146,6 +146,27 @@ export function worldToGrid(x, y, tileSize = 32) {
   };
 }
 
+// 坦克圖片 32px、碰撞箱 26px，四周各有 3px 不屬於車身
+const TANK_BODY_MARGIN = 3;
+
+/**
+ * 檢查坦克車身是否壓在地形格上（冰地、森林）
+ * 不使用 Phaser 的 RectangleToRectangle：它把「剛好貼邊」也算相交，
+ * 坦克沿著地形旁的車道行駛時圖片邊緣正好貼齊，會被誤判為已進入
+ * @param {Object} tank - 坦克
+ * @param {Object} tile - 地形格
+ * @returns {boolean}
+ */
+export function isTankOnTile(tank, tile) {
+  const body = tank.getBounds();
+  const area = tile.getBounds();
+
+  return body.x + TANK_BODY_MARGIN < area.right &&
+    body.right - TANK_BODY_MARGIN > area.x &&
+    body.y + TANK_BODY_MARGIN < area.bottom &&
+    body.bottom - TANK_BODY_MARGIN > area.y;
+}
+
 /**
  * 檢查點是否在矩形內
  * @param {number} px - 點 X

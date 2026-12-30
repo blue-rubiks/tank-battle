@@ -4,7 +4,8 @@
  */
 
 import Phaser from 'phaser';
-import { DEPTHS } from '../utils/Constants';
+import { DEPTHS, TANK_CONFIG } from '../utils/Constants';
+import { isTankOnTile } from '../utils/Helpers';
 
 export default class Forest extends Phaser.GameObjects.Sprite {
   constructor(scene, x, y) {
@@ -30,7 +31,7 @@ export default class Forest extends Phaser.GameObjects.Sprite {
     // 固定值而非紀錄進入時的 alpha：生成/無敵閃爍動畫進行中
     // 捕捉到的是動畫中間值，恢復時會殘留錯誤透明度
     if (tank.setAlpha) {
-      tank.setAlpha(0.7);
+      tank.setAlpha(TANK_CONFIG.FOREST_ALPHA);
     }
 
     // 標記坦克在森林中
@@ -57,8 +58,6 @@ export default class Forest extends Phaser.GameObjects.Sprite {
    * @returns {boolean}
    */
   isOverlapping(tank) {
-    const bounds1 = this.getBounds();
-    const bounds2 = tank.getBounds();
-    return Phaser.Geom.Intersects.RectangleToRectangle(bounds1, bounds2);
+    return isTankOnTile(tank, this);
   }
 }

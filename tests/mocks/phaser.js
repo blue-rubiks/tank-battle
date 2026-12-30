@@ -135,16 +135,6 @@ const Phaser = {
     }
   },
 
-  Geom: {
-    Intersects: {
-      RectangleToRectangle: (a, b) =>
-        !(b.x >= a.x + a.width ||
-          b.x + b.width <= a.x ||
-          b.y >= a.y + a.height ||
-          b.y + b.height <= a.y)
-    }
-  },
-
   Input: {
     Keyboard: {
       KeyCodes: { SPACE: 32, P: 80, TAB: 9 },

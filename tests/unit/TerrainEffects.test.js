@@ -22,7 +22,7 @@ const makeTank = (x = 100, y = 100) => ({
   body: { setDrag: jest.fn() },
   setAlpha: jest.fn(function (a) { this.alpha = a; }),
   getBounds() {
-    return { x: this.x - 16, y: this.y - 16, width: 32, height: 32 };
+    return { x: this.x - 16, y: this.y - 16, right: this.x + 16, bottom: this.y + 16 };
   }
 });
 
@@ -168,7 +168,7 @@ describe('地形效果', () => {
       const terrain = new Terrain(scene, 100, 100);
 
       expect(terrain.isOverlapping(makeTank(110, 110))).toBe(true);
-      expect(terrain.isOverlapping(makeTank(100, 131))).toBe(true);
+      expect(terrain.isOverlapping(makeTank(100, 128))).toBe(true);
     });
 
     test.each([Ice, Forest])('%p 不重疊或只貼邊時應該返回 false', (Terrain) => {
@@ -176,6 +176,16 @@ describe('地形效果', () => {
 
       expect(terrain.isOverlapping(makeTank(200, 200))).toBe(false);
       expect(terrain.isOverlapping(makeTank(132, 100))).toBe(false);
+    });
+
+    // 車身比圖片四周各內縮 3px：圖片重疊 3px 以內（剛好貼邊、敵人車道置中的 2px 誤差）不算進入
+    test.each([
+      ['右', 1, 0], ['左', -1, 0], ['下', 0, 1], ['上', 0, -1]
+    ])('從%s側靠近時，車身真正壓到才算重疊', (_side, dx, dy) => {
+      const ice = new Ice(scene, 100, 100);
+
+      expect(ice.isOverlapping(makeTank(100 + dx * 29, 100 + dy * 29))).toBe(false);
+      expect(ice.isOverlapping(makeTank(100 + dx * 28, 100 + dy * 28))).toBe(true);
     });
   });
 });

@@ -263,7 +263,8 @@ export default class Tank extends Phaser.Physics.Arcade.Sprite {
       onComplete: () => {
         if (this.active && endsAt === this.invincibleUntil) {
           this.isInvincible = false;
-          this.setAlpha(1);
+          // 人在森林裡時要回到遮蔽的透明度，進出森林的判定只在邊界觸發一次，不會再補設
+          this.setAlpha(this.inForest ? TANK_CONFIG.FOREST_ALPHA : 1);
         }
       }
     });

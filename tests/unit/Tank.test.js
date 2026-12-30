@@ -434,6 +434,15 @@ describe('Tank', () => {
       expect(tank.alpha).toBe(1);
     });
 
+    test('在森林中結束無敵時應該回到森林的遮蔽透明度', () => {
+      tank.inForest = true;
+      tank.setInvincible(3000);
+
+      scene.tweens.add.mock.calls[0][0].onComplete();
+
+      expect(tank.alpha).toBe(TANK_CONFIG.FOREST_ALPHA);
+    });
+
     test('多段無敵重疊時，較早結束的閃爍不可提前解除無敵', () => {
       // t=10000 給 3 秒，t=11000 再給 5 秒（例如重生無敵中吃到裝甲星）
       tank.setInvincible(3000);
