@@ -242,6 +242,15 @@ describe('CollisionSystem - 碰撞處理器', () => {
       expect(scene.cameras.main.shake).toHaveBeenCalledWith(200, 0.01);
     });
 
+    test('中彈後立刻重生（scene.player 已換成新坦克）時仍應該震動鏡頭', () => {
+      const player = { x: 0, y: 0, takeDamage: jest.fn(() => { scene.player = { x: 1, y: 1 }; }) };
+      scene.player = player;
+
+      collision.onBulletTankCollision(makeBullet(), player);
+
+      expect(scene.cameras.main.shake).toHaveBeenCalledWith(200, 0.01);
+    });
+
     test('非活躍子彈不處理', () => {
       const bullet = makeBullet({ active: false });
       const tank = { takeDamage: jest.fn() };

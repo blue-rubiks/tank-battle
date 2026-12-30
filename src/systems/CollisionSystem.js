@@ -236,6 +236,9 @@ export default class CollisionSystem {
   onBulletTankCollision(bullet, tank) {
     if (!bullet.active) return;
 
+    // 必須在扣血前判斷：玩家一擊即毀並立刻重生，之後 scene.player 已是另一輛坦克
+    const isPlayer = tank === this.scene.player;
+
     // 坦克受傷
     tank.takeDamage(bullet.damage);
 
@@ -245,7 +248,7 @@ export default class CollisionSystem {
     }
 
     // 相機震動（玩家被擊中時）
-    if (tank === this.scene.player) {
+    if (isPlayer) {
       this.scene.cameras.main.shake(200, 0.01);
     }
 
