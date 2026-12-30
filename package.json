@@ -25,7 +25,7 @@
     "npm": ">=11"
   },
   "dependencies": {
-    "phaser": "^4.1.0"
+    "phaser": "^4.3.0"
   },
   "overrides": {
     "sockjs": {

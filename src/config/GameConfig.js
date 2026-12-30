@@ -52,7 +52,10 @@ const config = {
   render: {
     pixelArt: true,         // 像素風格，關閉抗鋸齒
     antialias: false,
-    roundPixels: true
+    roundPixels: true,
+    // 4.3 起 Graphics / Shape 預設改用 SDF 著色器繪製：線框外觀會改變，
+    // 且沒有 GPU 加速的瀏覽器幀率約掉一半，像素風格用不到，維持原本的三角形繪製
+    sdfShapes: false
   },
 
   audio: {
